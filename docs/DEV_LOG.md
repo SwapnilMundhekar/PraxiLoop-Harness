@@ -1,5 +1,9 @@
 # PraxiLoop Harness — Development Log
 
+## 2026-11-29 - HMAC-authenticated workflow checkpoint envelopes
+
+Added `workflow_seal` with domain-separated HMAC-SHA256 signatures over canonical workflow checkpoint contents and key identifiers. Exact-field JSON decoding, byte and event limits, duplicate-key rejection, strict signing-key validation, optional trusted-key rotation and constant-time signature verification fail closed. Regression tests cover tampering, malformed input, key mismatch and consistent legal workflow histories. Secret keys come only from the trusted caller; this is not file or database persistence, approval identity attestation, replay prevention or a transactional integrity guarantee.
+
 ## 2026-11-27 - Versioned workflow checkpoint codec
 
 Added canonical v1 JSON export/import for process-local workflow records. Strict schema, identifier, enum, size, quota, duplicate-key and replay-based integrity checks reject malformed and inconsistent data without modifying the journal. Regression tests cover legal workflows and hostile inputs. The codec itself does not write to disk or a database; approval identity and external outcomes remain unverified.

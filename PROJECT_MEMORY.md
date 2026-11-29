@@ -1,5 +1,16 @@
 # PraxiLoop Harness — Project Memory / Living Source of Truth
 
+### Development checkpoint - 2026-11-29
+
+- Added `workflow_seal.py`, a v1 HMAC-SHA256 authenticated envelope around the deterministic workflow checkpoint codec.
+- The trusted host supplies a minimum-32-byte secret and key identifier, with a trusted key mapping for verification and key rotation.
+- The signature binds a domain-separated version, signing key ID, and exact canonical inner checkpoint bytes. Verification uses constant-time MAC comparison before parsing the inner checkpoint.
+- Rejects unknown keys, malformed/duplicate envelope fields, modified signatures or payloads, unsafe key IDs, invalid configuration limits, oversized documents, and inconsistent signed inner state/event history.
+- Regression tests use synthetic-only keys and cover success/failure/denial workflows, forgery, key rotation, bounded inputs and hostile JSON.
+- Security limitations: key secrecy, integrity and authenticity are conditional on trusted key management. A previously valid signed checkpoint can be replayed; no freshness/rollback protection, authenticated approver identity, durable storage, crash recovery or external-effect verification exists.
+- Next: securely store approval provenance and enforce trusted identity at the host boundary; adopt transactional PostgreSQL workflow state and reconciliation under ambiguous outcomes.
+- Changelog v2.5 (2026-11-29): authenticated checkpoint-envelope codec and regression tests; one meaningful tested 29 November commit.
+
 ### Development checkpoint - 2026-11-27
 
 - Added `workflow_checkpoint` with a strict, deterministic v1 JSON representation for immutable workflow snapshots and their event histories.
@@ -66,8 +77,8 @@
 
 **v1.8 changelog:** Repaired empty workflow-state files and added the deterministic state contract and regression tests.
 
-**Version:** 2.4
-**Last updated:** 2026-11-27 (Australia/Melbourne)
+**Version:** 2.5
+**Last updated:** 2026-11-29 (Australia/Melbourne)
 **Status:** Phase 1 in progress. Read-only investigation and guarded tool access are implemented. Deterministic workflow state/replay and a process-local event journal with revision checks, idempotent retries, and thread-safe appends are implemented. No database durability, authenticated approvals, cross-process coordination, real provisioning, or independent outcome verification.
 **Project name:** PraxiLoop Harness  
 **Classification:** Portfolio / engineering learning project, independent of any earlier project
